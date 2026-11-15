@@ -1,4 +1,26 @@
 // =============================================
+// LIEN « À PROPOS » DU MENU (seulement si la page est activée dans l'administration)
+// =============================================
+document.addEventListener('DOMContentLoaded', function() {
+    const menu = document.querySelector('.nav-menu');
+    if (!menu || menu.querySelector('[data-ap-lien]') || !window.fetch) return;
+    fetch('/a-propos?etat=1', { cache: 'no-store', headers: { 'Accept': 'application/json' } })
+        .then(r => r.ok ? r.json() : null)
+        .then(etat => {
+            if (!etat || !etat.actif || menu.querySelector('[data-ap-lien]')) return;
+            const lien = document.createElement('a');
+            lien.href = '/a-propos';
+            lien.className = 'nav-link';
+            lien.textContent = 'À propos';
+            lien.setAttribute('data-ap-lien', '');
+            // Avant « Contact », sinon à la fin du menu
+            const contact = Array.from(menu.querySelectorAll('a')).find(a => /contact/i.test(a.getAttribute('href') || ''));
+            menu.insertBefore(lien, contact || null);
+        })
+        .catch(() => {});
+});
+
+// =============================================
 // NAVIGATION MOBILE
 // =============================================
 document.addEventListener('DOMContentLoaded', function() {

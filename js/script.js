@@ -218,7 +218,8 @@ document.addEventListener('DOMContentLoaded', initPageLoader);
 // ========== BOUTONS "PASSER UNE COMMANDE" / "COMMANDER" : FORMULAIRE EN POPUP ==========
 // Le formulaire commande.html s'ouvre par-dessus la page (même design, même envoi).
 // Un bouton qui porte data-offre="ID" (page Nos tarifs) ouvre le formulaire avec cette offre déjà choisie.
-function ouvrirCommandePopup(offreId) {
+// data-projet="texte" (page Commande calendrier) pré-remplit la description avec le produit choisi.
+function ouvrirCommandePopup(offreId, projet) {
     if (document.getElementById('commande-popup')) return;
     const precedent = document.activeElement;
 
@@ -231,7 +232,10 @@ function ouvrirCommandePopup(offreId) {
         'backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;transition:opacity .25s ease;';
 
     const cadre = document.createElement('iframe');
-    cadre.src = '/commande.html' + (offreId ? '?offre=' + encodeURIComponent(offreId) : '');
+    const params = new URLSearchParams();
+    if (offreId) params.set('offre', offreId);
+    if (projet) params.set('projet', projet);
+    cadre.src = '/commande.html' + (params.toString() ? '?' + params.toString() : '');
     cadre.title = 'Formulaire de commande';
     cadre.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;color-scheme:normal;';
     cadre.setAttribute('allowtransparency', 'true');
@@ -274,5 +278,5 @@ document.addEventListener('click', function(e) {
     const bouton = e.target.closest('.open-commande-modal');
     if (!bouton) return;
     e.preventDefault();
-    ouvrirCommandePopup(bouton.dataset.offre || '');
+    ouvrirCommandePopup(bouton.dataset.offre || '', bouton.dataset.projet || '');
 });

@@ -496,6 +496,14 @@ document.addEventListener('DOMContentLoaded', function() {
         ancienType.hidden = false;
         ancienSelect.required = true;
         ancienSelect.name = 'commande';
+        if (projetDemande) ancienSelect.value = 'autre';
+    }
+
+    // ?projet=… (page Commande calendrier) : le produit choisi est écrit dans la description
+    const projetDemande = (new URLSearchParams(window.location.search).get('projet') || '').slice(0, 150);
+    const champDescription = document.getElementById('description');
+    if (projetDemande && champDescription && !champDescription.value) {
+        champDescription.value = projetDemande + '\nQuantité souhaitée : \nTextes, logo ou photos à intégrer : ';
     }
 
     function remplirServices() {
@@ -645,6 +653,12 @@ document.addEventListener('DOMContentLoaded', function() {
             afficherOffres();
             const demandee = new URLSearchParams(window.location.search).get('offre');
             if (demandee) choisirOffre(demandee);
+            // Produit de la page Commande calendrier sans offre du catalogue : « Autre projet » est coché
+            if (projetDemande && choisies.size === 0) {
+                choisies.add('autre');
+                afficherOffres();
+                afficherResume();
+            }
         })
         .catch(passerEnAncienMode);
 
